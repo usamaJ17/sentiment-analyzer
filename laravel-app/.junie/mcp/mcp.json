@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/home/usama/.config/herd-lite/bin/php",
+            "args": [
+                "/home/usama/php/sentimentAnalysis/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
