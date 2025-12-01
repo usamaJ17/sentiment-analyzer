@@ -1,0 +1,63 @@
+services:
+  # 1. Laravel App
+  app:
+    build:
+      context: ./laravel-app
+      dockerfile: Dockerfile
+    container_name: sentiment_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./laravel-app:/var/www
+    networks:
+      - laravel
+    environment:
+      - AI_SERVICE_BASE_URL=http://ai-service:5000
+
+  # 2. Nginx Web Server
+  nginx:
+    image: nginx:alpine
+    container_name: sentiment_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./laravel-app:/var/www 
+      - ./laravel-app/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - laravel
+
+  # 3. Python AI Service (Stays the same)
+  ai-service:
+    build:
+      context: ./python-ai
+      dockerfile: Dockerfile
+    container_name: sentiment_ai
+    ports:
+      - "5000:5000"
+    networks:
+      - laravel
+
+  # 4. Database (Stays the same)
+  db:
+    image: mysql:8.0
+    container_name: sentiment_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: laravel
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: password
+      MYSQL_USER: laravel
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - laravel
+
+networks:
+  laravel:
+    driver: bridge
+
+volumes:
+  dbdata:
